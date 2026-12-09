@@ -1,0 +1,147 @@
+/* GearSportTG - 360x360 circular wearable (Gear Sport / Tizen 4.0).
+   Kept conservative (no flex gap, no CSS vars) for the old web engine. */
+
+html, body {
+	width: 360px;
+	height: 360px;
+	margin: 0;
+	padding: 0;
+	background: #0b0f14;
+	color: #e8edf2;
+	font-family: 'SamsungOne', 'Segoe UI', Roboto, Arial, sans-serif;
+	overflow: hidden;
+}
+
+.page {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 34px 46px 30px 46px; /* bezel-safe circle padding */
+	box-sizing: border-box;
+	text-align: center;
+}
+
+.page.settings {
+	overflow-y: auto;
+	justify-content: flex-start;
+	padding-top: 26px;
+}
+
+.hidden { display: none !important; }
+
+.title {
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 2px;
+	color: #9fb3c8;
+}
+
+.bpm-box {
+	margin-top: 12px;
+	line-height: 1;
+}
+
+.bpm {
+	font-size: 72px;
+	font-weight: 800;
+	color: #ff4d5a;
+}
+
+.bpm-unit {
+	font-size: 16px;
+	color: #ff8a93;
+	margin-left: 6px;
+}
+
+.rr {
+	height: 20px;
+	margin-top: 6px;
+	font-size: 14px;
+	color: #9fb3c8;
+}
+
+.status {
+	min-height: 20px;
+	margin-top: 6px;
+	font-size: 14px;
+	color: #8aa0b4;
+}
+
+.status.ok  { color: #38c172; }
+.status.err { color: #ff6b6b; }
+.status.warn{ color: #f0a500; }
+
+.last-send {
+	min-height: 16px;
+	font-size: 12px;
+	color: #5f7284;
+}
+
+.buffer {
+	margin-top: 8px;
+	font-size: 12px;
+	color: #5f7284;
+}
+
+.btn-row {
+	margin-top: 16px;
+}
+
+.btn {
+	width: 96px;
+	height: 48px;
+	margin: 0 5px 10px 5px;
+	border: 1px solid #2a3441;
+	border-radius: 24px;
+	background: #161d26;
+	color: #e8edf2;
+	font-size: 15px;
+	font-weight: 600;
+	outline: none;
+}
+
+.btn:active { background: #1f2937; }
+
+.btn.primary {
+	border-color: #ff4d5a;
+	background: #ff4d5a;
+	color: #ffffff;
+}
+
+.btn.primary:active { background: #e03e49; }
+
+.btn.wide {
+	width: 220px;
+	margin-top: 4px;
+}
+
+.lbl {
+	align-self: flex-start;
+	margin-top: 12px;
+	font-size: 12px;
+	color: #9fb3c8;
+}
+
+input[type="url"], input[type="number"], input[type="text"] {
+	width: 232px;
+	padding: 8px 10px;
+	border: 1px solid #2a3441;
+	border-radius: 10px;
+	background: #10161d;
+	color: #e8edf2;
+	font-size: 14px;
+	box-sizing: border-box;
+}
+
+.chk {
+	margin-top: 12px;
+	font-size: 14px;
+	color: #c9d6e2;
+}
+
+.chk input { margin-right: 8px; }

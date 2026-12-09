@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://pxcommunity.ir/gearsport"
+        version="1.1.0"
+        viewmodes="maximized">
+    <!-- Target: Samsung Gear Sport (SM-R600), Tizen 4.0.0.7 wearable -->
+    <tizen:application id="gearsport" package="gearsport" required_version="4.0"/>
+    <content src="index.html"/>
+    <feature name="http://tizen.org/feature/sensor.heart_rate_monitor"/>
+    <icon src="icon.png"/>
+    <name>GearSportTG</name>
+    <description>Reads heart rate and posts it to your GearSportTG server (Telegram bio selfbot).</description>
+    <author email="soheil@pxcommunity.ir">Soheil</author>
+
+    <!-- Public privilege: enough for the HRM sensor on Gear devices (no partner cert needed) -->
+    <tizen:privilege name="http://tizen.org/privilege/healthinfo"/>
+    <!-- Required for XMLHttpRequest to any host -->
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <!-- Screen lock / CPU awake / screen-state listener -->
+    <tizen:privilege name="http://tizen.org/privilege/power"/>
+    <!-- Self-relaunch when the screen wakes up (anti-sleep mode) -->
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+
+    <!-- WARP policy: allow requests to any server -->
+    <access origin="*" subdomains="true"/>
+
+    <tizen:profile name="wearable"/>
+    <tizen:content-security-policy>default-src * data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src *; img-src * data:</tizen:content-security-policy>
+    <!-- background-support=enable: the app keeps running when minimized (Back -> hide) -->
+    <tizen:setting screen-orientation="portrait" background-support="enable" encryption="disable" install-location="auto" hw-key-event="enable"/>
+</widget>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+	<title>GearSportTG</title>
+	<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+	<!-- MAIN -->
+	<div id="main-page" class="page">
+		<div class="title">GEARSPORTTG</div>
+		<div class="bpm-box">
+			<span id="bpm-value" class="bpm">--</span>
+			<span class="bpm-unit">bpm</span>
+		</div>
+		<div id="rr-line" class="rr"></div>
+		<div id="status" class="status">ready</div>
+		<div id="last-send" class="last-send"></div>
+		<div class="btn-row">
+			<button id="btn-toggle" class="btn primary">Start</button>
+			<button id="btn-settings" class="btn">Settings</button>
+		</div>
+		<div id="buffer-count" class="buffer">buffer: 0</div>
+	</div>
+
+	<!-- SETTINGS -->
+	<div id="settings-page" class="page settings">
+		<div class="title">SETTINGS</div>
+		<label class="lbl" for="api-url">Server URL</label>
+		<input id="api-url" type="url" placeholder="http://1.2.3.4:8080/api/heart-rate"/>
+		<label class="lbl" for="api-key">API Key</label>
+		<input id="api-key" type="text" placeholder="from server.py output"/>
+		<label class="lbl" for="interval">Send interval (sec)</label>
+		<input id="interval" type="number" min="5" max="3600"/>
+		<label class="chk">
+			<input id="screen-on" type="checkbox"/> Keep screen on
+		</label>
+		<label class="chk">
+			<input id="cpu-awake" type="checkbox"/> Anti-sleep mode
+		</label>
+		<div class="btn-row">
+			<button id="btn-test" class="btn">Test</button>
+			<button id="btn-save" class="btn primary">Save</button>
+		</div>
+		<button id="btn-back" class="btn wide">Back</button>
+	</div>
+
+	<script src="js/main.js"></script>
+</body>
+</html>

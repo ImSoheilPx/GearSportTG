@@ -1,0 +1,12 @@
+{
+  "api_id": 12345,
+  "api_hash": "0123456789abcdef0123456789abcdef",
+  "phone": "+98912xxxxxxx",
+  "listen_host": "0.0.0.0",
+  "listen_port": 8080,
+  "api_key": "",
+  "bio_interval_sec": 60,
+  "bio_template": "",
+  "timezone": "Asia/Tehran",
+  "session_name": "gear_sport_tg"
+}

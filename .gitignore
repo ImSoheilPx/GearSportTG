@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Secrets — NEVER commit these
+server/config.json
+server/*.session
+server/*.session-journal
+
+# Tizen Studio build artifacts
+*.wgt
+watch/.buildResult/
+watch/.settings/
+watch/.project
+
+# Local logs
+hr_log.jsonl
