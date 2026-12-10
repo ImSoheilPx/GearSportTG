@@ -13,5 +13,6 @@ watch/.buildResult/
 watch/.settings/
 watch/.project
 
-# Local logs
+# Local logs & deliverable archives
 hr_log.jsonl
+*.zip

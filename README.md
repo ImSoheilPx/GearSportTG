@@ -1,54 +1,56 @@
 # 🫀 GearSportTG
 
-ضربان قلب ساعت **Samsung Gear Sport (SM-R600)** → به‌صورت زنده در **بیوگرافی اکانت تلگرام** شما.
+**English** | [فارسی](README.fa.md)
+
+Live heart rate from your **Samsung Gear Sport (SM-R600)** watch → posted straight into your **Telegram bio**.
 
 ```
-┌──────────────────┐   HTTP POST (هر ~15s)   ┌──────────────────────┐   Telethon (هر 60s)   ┌─────────────┐
-│  Gear Sport      │ ───────────────────────►│  server.py روی VPS   │ ─────────────────────►│  بیوگرافی   │
-│  (Tizen 4.0 اپ)  │  /api/heart-rate + key  │  Telethon Selfbot    │  UpdateProfileRequest │  تلگرام شما │
-└──────────────────┘                         └──────────────────────┘                       └─────────────┘
+┌──────────────────┐  HTTP POST (~every 15s)  ┌──────────────────────┐  Telethon (every 60s)  ┌──────────────┐
+│    Gear Sport    │ ────────────────────────►│   server.py on VPS   │ ──────────────────────►│ Your Telegram│
+│ (Tizen 4.0 app)  │  /api/heart-rate + key   │   Telethon selfbot   │  UpdateProfileRequest  │     bio      │
+└──────────────────┘                          └──────────────────────┘                        └──────────────┘
 ```
 
-- **ساعت:** اپ Tizen Web App — سنسور HRM، بافر و ارسال دسته‌ای (پوشه `watch/`)
-- **سرور:** `server.py` — ویزارد اتصال اکانت تلگرام با **Telethon** + API دریافت دیتا + حلقه‌ی آپدیت بیوگرافی (پوشه `server/`)
+- **Watch:** a Tizen Web App — HRM sensor, buffering and batched uploads (`watch/`)
+- **Server:** `server.py` — a **Telethon** login wizard for your Telegram account, the data-receiving API, and the bio update loop (`server/`)
 
 ---
 
-## ۱) راه‌اندازی سرور (روی VPS)
+## 1) Server setup (on a VPS)
 
-پیش‌نیاز: Python 3.8+ (تست‌شده تا 3.13) و پورتی که فایروال اجازه‌ی عبورش را بدهد.
+Requirements: Python 3.8+ (tested up to 3.13) and a port your firewall lets through.
 
 ```bash
 git clone https://github.com/ImSoheilPx/GearSportTG.git
 cd GearSportTG/server
-pip install -r requirements.txt      # فقط telethon (+ tzdata روی ویندوز)
+pip install -r requirements.txt      # telethon only (+ tzdata on Windows)
 python3 server.py
 ```
 
-ویزارد اولین اجرا **به ترتیب** این‌ها را می‌پرسد:
+The first-run wizard asks **in order**:
 
-| مرحله | توضیح |
+| Step | What |
 |---|---|
-| 1. `api_id` | از [my.telegram.org](https://my.telegram.org) → **API development tools** |
-| 2. `api_hash` | همان صفحه |
-| 3. شماره تلفن | فرمت بین‌المللی مثل `+98912...` |
-| 4. کد تلگرام | تلگرام برایتان می‌فرستد (کد را در ترمینال وارد کنید) |
-| 5. رمز دومرحله‌ای | فقط اگر 2FA فعال دارید |
+| 1. `api_id` | from [my.telegram.org](https://my.telegram.org) → **API development tools** |
+| 2. `api_hash` | same page |
+| 3. Phone number | international format, e.g. `+98912...` |
+| 4. Telegram code | Telegram sends it to you (enter it in the terminal) |
+| 5. 2FA password | only if you have two-step verification enabled |
 
-بعد از ورود، خروجی این شکلی می‌بینید:
+After login you get:
 
 ```
 ==================================================
   API listening on 0.0.0.0:8080
-  Endpoint : http://<IP-سرور>:8080/api/heart-rate
-  API key  : 9f3c1a… (خودکار ساخته می‌شود)
-  Status   : http://<IP-سرور>:8080/   (در مرورگر باز کنید)
+  Endpoint : http://<SERVER-IP>:8080/api/heart-rate
+  API key  : 9f3c1a… (auto-generated)
+  Status   : http://<SERVER-IP>:8080/   (open in a browser)
 ==================================================
 ```
 
-حالا دو چیز را بردارید: **Server URL** و **API Key**.
+Grab the **Server URL** and the **API Key**.
 
-### اجرای دائمی با systemd
+### Run permanently with systemd
 
 ```ini
 # /etc/systemd/system/gearsporttg.service
@@ -69,83 +71,83 @@ WantedBy=multi-user.target
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable --now gearsporttg
-journalctl -u gearsporttg -f     # دیدن لاگ [HR] و [BIO]
+journalctl -u gearsporttg -f     # watch the [HR] and [BIO] logs
 ```
 
-> فایل `gear_sport_tg.session` = **دسترسی کامل به اکانت** و `config.json` شامل api_hash است — هر دو را خصوصی نگه دارید (در `.gitignore` هستند و هرگز کامیت نمی‌شوند).
+> `gear_sport_tg.session` = **full account access**, and `config.json` contains your api_hash — keep both private (both are in `.gitignore` and never committed).
 
 ---
 
-## ۲) راه‌اندازی اپ ساعت
+## 2) Watch app setup
 
-### نصب (sideload)
+### Install (sideload)
 
-1. **Developer mode:** `Settings → About Gear → Software info` → ۵ بار روی **Software version** بزنید → `Settings → Developer options → Debugging` روشن → ری‌استارت
-2. **اتصال:** ساعت و PC روی یک Wi-Fi؛ IP ساعت را بردارید؛ سپس:
+1. **Developer mode:** `Settings → About Gear → Software info` → tap **Software version** 5× → `Settings → Developer options → Debugging` ON → restart the watch
+2. **Connect:** watch and PC on the same Wi-Fi; grab the watch IP; then:
    ```bash
-   sdb connect <IP-ساعت>:26101
-   sdb devices        # باید SM-R600 ببینید
+   sdb connect <WATCH-IP>:26101
+   sdb devices        # you should see SM-R600
    ```
-3. **بیلد:** Tizen Studio + بسته‌ی **Wearable 4.0** (Package Manager → Main SDK) → پروژه‌ی `watch/` را Import کنید (`File → Import → Tizen → Tizen Project`) → Run As → Tizen Web Application؛ یا با CLI:
+3. **Build:** Tizen Studio + the **Wearable 4.0** package (Package Manager → Main SDK) → Import `watch/` (`File → Import → Tizen → Tizen Project`) → Run As → Tizen Web Application; or via CLI:
    ```bash
    cd watch
    tizen build-web
-   tizen package -t wgt -s <پروفایل-گواهی> -- .buildResult
+   tizen package -t wgt -s <CERT-PROFILE> -- .buildResult
    sdb install GearSportTG.wgt
    ```
-4. **گواهی (مهم — وضعیت ۲۰۲۶):** سرور گواهی Samsung تغییر کرده و روی Gearهای قدیمی ممکن است `-12/-32 Non trusted certificate` بدهد. راه‌حل‌ها به ترتیب: (الف) Samsung Certificate معمولی در Certificate Manager، (ب) Clock rollback ویندوز به ~Jan 2021 + گواهی Distributor باندل `tizen-distributor-signer.p12`، (ج) WatchManager++ (تأییدشده برای Gear Sport)، (د) TizenInstaller، (هـ) پروژه Tizen Archive. جزئیات کامل هر مسیر در تاپیک‌های XDA بخش ۸.
+4. **Certificates (important — the 2026 reality):** Samsung's certificate server changed and old Gear watches may reject freshly issued certs with `-12/-32 Non trusted certificate`. Fallbacks, in order: (a) a regular Samsung Certificate in Certificate Manager, (b) roll the Windows clock back to ~Jan 2021 + the bundled `tizen-distributor-signer.p12` distributor cert, (c) WatchManager++ (confirmed working on Gear Sport), (d) TizenInstaller, (e) the Tizen Archive project. Full details for every path in the XDA threads listed in section 9.
 
-### تنظیم اپ
+### Configure the app
 
-1. اپ **GearSportTG** را باز کنید → **Settings**
-2. **Server URL** = `http://<IP-سرور>:8080/api/heart-rate`
-3. **API Key** = کلیدی که سرور چاپ کرد
-4. `Test` → باید «test OK (HTTP 200)» ببینید → `Save`
-5. **Start** → از این به بعد هر ۱۵ ثانیه یک بسته به سرور می‌رود و سرور **هر ۶۰ ثانیه** بیوگرافی را آپدیت می‌کند
+1. Open **GearSportTG** on the watch → **Settings**
+2. **Server URL** = `http://<SERVER-IP>:8080/api/heart-rate`
+3. **API Key** = the key the server printed
+4. `Test` → you should see "test OK (HTTP 200)" → `Save`
+5. **Start** → from now on a batch goes to the server every ~15 s, and the server updates your bio **every 60 s**
 
 ---
 
-## ۳) بک‌گراند — برنامه متوقف نمی‌شود (چهار لایه)
+## 3) Background — the app keeps running (4 layers)
 
-اپ‌های وب Tizen 4.0 سرویس پس‌زمینه‌ی واقعی ندارند؛ این پروژه با ۴ مکانیسم ترکیبی بیشترین پیوستگی ممکن را می‌دهد:
+Web apps on Tizen 4.0 have no real background service; this project stacks four mechanisms for the maximum achievable continuity:
 
-| لایه | مکانیسم | اثر |
+| Layer | Mechanism | Effect |
 |---|---|---|
-| 1 | `background-support="enable"` در config.xml + دکمه‌ی Back = **minimize** (`hide()`, نه exit) | اپ بعد از minimized شدن هم resident می‌ماند |
-| 2 | **Keep screen on** → `tizen.power.request('SCREEN','SCREEN_NORMAL')` | اپ همیشه foreground می‌ماند؛ نمونه‌برداری ۱Hz بدون وقفه (مصرف باتری بیشتر) |
-| 3 | **Anti-sleep mode** → `tizen.power.request('CPU','CPU_AWAKE')` + listener تغییر وضعیت صفحه + self-relaunch | حتی با خاموش‌شدن صفحه، بعد از بیدار شدن (حرکت مچ) اپ خودش دوباره foreground می‌شود |
-| 4 | **Back-fill از رکورد سیستم** → `readRecorderData('HRM', …)` | اگر سیستم اپ را suspend کرده باشد، بعد از هر بیداری، داده‌های ثبت‌شده توسط Samsung Health (تنظیم **Auto HR** باید روشن باشد) خوانده، بافر تکمیل و فوراً ارسال می‌شود |
+| 1 | `background-support="enable"` in config.xml + Back key = **minimize** (`hide()`, not exit) | the app stays resident after being minimized |
+| 2 | **Keep screen on** → `tizen.power.request('SCREEN','SCREEN_NORMAL')` | the app always stays foreground; uninterrupted 1 Hz sampling (higher battery drain) |
+| 3 | **Anti-sleep mode** → `tizen.power.request('CPU','CPU_AWAKE')` + screen-state listener + self-relaunch | even when the screen turns off, the app re-launches itself to the foreground on wake (wrist gesture) |
+| 4 | **System recorder back-fill** → `readRecorderData('HRM', …)` | if the system suspended the app, every wake-up reads the samples Samsung Health kept recording (turn **Auto HR** on), refills the buffer and sends immediately |
 
-**صادقانه:** سیستم Tizen ممکن است هر اپ وب مخفی‌شده را بعد از مدتی suspend کند (مستند رسمی: "even if background-support is enable, a web app process can be suspended"). لایه‌ی ۴ دقیقاً برای همین است — هیچ نمونه‌ای گم نمی‌شود، فقط بین دو بیداری فاصله می‌افتد. `CPU_AWAKE` طولانی ممکن است پاپ‌آپ «app using more battery» بیاورد؛ آن را تأیید کنید یا Anti-sleep را خاموش نگه دارید و به لایه‌ی ۴ تکیه کنید.
+**Honest limits:** Tizen may still suspend any hidden web app after a while (official docs: *"even if background-support is enable, a web app process can be suspended"*). Layer 4 exists exactly for that — no sample is lost, there is just a gap between two wake-ups. Long-running `CPU_AWAKE` may trigger the "app using more battery" popup — confirm it, or keep Anti-sleep off and rely on layer 4.
 
-**توصیه:** در Samsung Health ساعت گزینه‌ی اندازه‌گیری خودکار ضربان (Auto HR) را روشن کنید تا لایه‌ی back-fill همیشه داده داشته باشد.
+**Recommendation:** enable automatic heart-rate monitoring (Auto HR) in Samsung Health on the watch so layer 4 always has data.
 
 ---
 
-## ۴) فرمت بیوگرافی
+## 4) Bio format
 
-- **اکانت عادی (۷۰ نویسه):** `🫀 72 BPM ↑ ⌚ 21:34`
-- **اکانت Premium (۱۴۰ نویسه):** `🫀 72 BPM ↑ ❤️❤️❤️🤍🤍 | avg 74 (68-81) | ⌚ 21:34`
-- **اگر ساعت آفلاین شود (>15 دقیقه):** `🫀 72 BPM • 23m ago` — صادقانه قدری آخرین داده را نشان می‌دهد
-- فلش روند `↑ ↓ →` از مقایسه با ~۱ دقیقه قبل
+- **Regular account (70 chars):** `🫀 72 BPM ↑ ⌚ 21:34`
+- **Premium account (140 chars):** `🫀 72 BPM ↑ ❤️❤️❤️🤍🤍 | avg 74 (68-81) | ⌚ 21:34`
+- **Watch offline (>15 min):** `🫀 72 BPM • 23m ago` — honestly shows the age of the last sample
+- Trend arrows `↑ ↓ →` compare against ~1 minute ago
 
-### تمپلیت سفارشی
+### Custom template
 
-در `server/config.json` مقدار `bio_template` را بگذارید؛ placeholderهای مجاز:
+Set `bio_template` in `server/config.json`; allowed placeholders:
 
 ```
 {bpm} {trend} {bar} {avg} {min} {max} {time} {age} {count}
 ```
 
-مثال: `"⌚ {time} | ♥ {bpm}{trend} | μ{avg}"` — طول متن به‌طور خودکار به سقف ۷۰/۱۴۰ نویسه (به فرمت UTF-16 تلگرام) clamp می‌شود.
+Example: `"⌚ {time} | ♥ {bpm}{trend} | μ{avg}"` — the text length is automatically clamped to the 70/140 char limit (Telegram counts UTF-16 code units).
 
-تنظیم فاصله‌ی آپدیت: `bio_interval_sec` (پیش‌فرض ۶۰). اگر تلگرام FloodWait داد، سرور خودش صبر می‌کند و ادامه می‌دهد؛ در آن صورت interval را بالا ببرید.
+Update interval: `bio_interval_sec` (default 60). If Telegram sends a FloodWait the server sleeps and continues; if it keeps happening, raise the interval.
 
 ---
 
-## ۵) قرارداد API (برای سرور خودتان)
+## 5) API contract (for your own server)
 
-`POST /api/heart-rate` با هدر `X-API-Key` (یا `?key=`)، بدنه:
+`POST /api/heart-rate` with the `X-API-Key` header (or `?key=`), body:
 
 ```json
 {
@@ -156,64 +158,65 @@ journalctl -u gearsporttg -f     # دیدن لاگ [HR] و [BIO]
 }
 ```
 
-- پاسخ موفق: هر HTTP 2xx، مثلاً `{"ok":true,"accepted":12,"total":240}`
-- نمونه‌ی تکراری (همان `t`) نادیده گرفته می‌شود؛ BPM خارج از ۲۰–۲۵۰ رد می‌شود
-- سایر مسیرها: `GET /api/latest` (نیازمند key) — `GET /health` و `GET /` (بدون key، صفحه وضعیت)
+- Success: any HTTP 2xx reply, e.g. `{"ok":true,"accepted":12,"total":240}`
+- Duplicate samples (same `t`) are ignored; BPM outside 20–250 is rejected
+- Other routes: `GET /api/latest` (requires the key) — `GET /health` and `GET /` (open status pages)
 
-تست سریع سرور بدون اکانت تلگرام: `python3 server.py --test-api --port 8080`
-
----
-
-## ۶) نکات امنیتی
-
-- `X-API-Key` از باز بودن API شما برای همه جلوگیری می‌کند — حتماً در اپ ساعت واردش کنید.
-- `*.session` و `config.json` را به هیچ‌کس بدهید (session = کل اکانت). روی لینوکس سرور این‌ها را `chmod 600` می‌کند.
-- اتصال ساعت به سرور HTTP ساده است (ساعت گواهی self-signed را نمی‌پذیرد)؛ در بدترین حالت فقط دیتای ضربان قابل مشاهده/جعل است، نه اکانت تلگرام.
-- خودکارسازی اکانت کاربری تلگرام برخلاف روحیه‌ی قوانین تلگرام است؛ این ابزار برای اکانت **خودتان** و استفاده‌ی شخصی است — با این چشم‌انداز بسازید.
+Test the server without a Telegram account: `python3 server.py --test-api --port 8080`
 
 ---
 
-## ۷) ساختار ریپو
+## 6) Security notes
+
+- `X-API-Key` keeps your API closed to strangers — always set it in the watch app.
+- Never share `*.session` or `config.json` (the session = the whole account). The server chmods them 600 on Linux.
+- The watch→server link is plain HTTP (the watch rejects self-signed TLS); worst case only heart-rate data is exposed/spoofable — never the Telegram account.
+- Automating a user account is outside Telegram's intended use; this tool is for **your own** account and personal use — build with that in mind.
+
+---
+
+## 7) Repository layout
 
 ```
 GearSportTG/
 ├── server/
-│   ├── server.py            # ویزارد + API (asyncio) + Telethon + حلقه‌ی بیو
+│   ├── server.py            # wizard + API (asyncio) + Telethon + bio loop
 │   ├── config.example.json
 │   └── requirements.txt     # telethon
-├── watch/                   # اپ Tizen Web (Gear Sport / Tizen 4.0)
+├── watch/                   # Tizen Web app (Gear Sport / Tizen 4.0)
 │   ├── config.xml           # privileges + background-support
 │   ├── index.html
 │   ├── css/style.css
-│   ├── js/main.js           # HRM + بافر + بک‌گراند ۴ لایه
+│   ├── js/main.js           # HRM + buffer + 4-layer background
 │   └── icon.png
-├── .gitignore               # config.json / *.session هرگز کامیت نمی‌شوند
-└── README.md
+├── .gitignore               # config.json / *.session are never committed
+├── README.md                # this file (English)
+└── README.fa.md             # Persian guide
 ```
 
 ---
 
-## ۸) عیب‌یابی
+## 8) Troubleshooting
 
-| مشکل | راه‌حل |
+| Problem | Fix |
 |---|---|
-| نصب WGT: `-12/-32 Non trusted certificate` | بخش ۲ گام ۴ — مسیرهای گواهی ۲۰۲۶ |
-| نصب: `-27` | WatchManager++ یا TizenInstaller |
-| اپ: `permission denied` | دیالوگ مجوز اولین اجرا را Allow کنید؛ یا Settings → Apps → GearSportTG → Permissions |
-| اپ: `test failed: HTTP 401` | API Key اشتباه — دوباره از خروجی سرور کپی کنید |
-| اپ: `send failed: network error` | IP/پورت سرور، فایروال VPS (`ufw allow 8080`)، ساعت روی Wi-Fi باشد (نه فقط بلوتوث) |
-| سرور: ویزارد کد نگرفت | شماره را با `+` بین‌المللی وارد کنید؛ کد داخل خود تلگرام می‌آید (نه SMS) |
-| سرور: `[BIO] FloodWait` | طبیعی؛ سرور خودش صبر می‌کند. اگر تکرار شد `bio_interval_sec` را بالاتر ببرید |
-| بیو آپدیت نمی‌شود ولی `[HR]` می‌آید | تنظیم `timezone` را چک کنید؛ متن تمپلیت را ساده کنید |
-| بایو قدیمی می‌ماند (`Xm ago`) | ساعت آفلاین/suspend شده — اپ را باز کنید؛ لایه‌ی back-fill جبران می‌کند؛ Auto HR در Samsung Health روشن باشد |
-| ساعت data نمی‌فرستد بعد از مدتی | طبیعیِ suspend وب‌اپ Tizen؛ Anti-sleep را روشن کنید یا به back-fill وابسته باشید |
+| WGT install: `-12/-32 Non trusted certificate` | Section 2 step 4 — the 2026 certificate paths |
+| Install: `-27` | WatchManager++ or TizenInstaller |
+| App: `permission denied` | Allow the first-run permission dialog; or Settings → Apps → GearSportTG → Permissions |
+| App: `test failed: HTTP 401` | Wrong API Key — copy it again from the server output |
+| App: `send failed: network error` | Server IP/port, VPS firewall (`ufw allow 8080`), the watch must be on Wi-Fi (not just Bluetooth) |
+| Server: wizard gets no code | Enter the phone in international `+` format; the code arrives inside Telegram itself (not SMS) |
+| Server: `[BIO] FloodWait` | Normal; the server sleeps on its own. If it repeats, raise `bio_interval_sec` |
+| Bio not updating but `[HR]` appears | Check `timezone`; simplify the template |
+| Bio stays old (`Xm ago`) | Watch offline/suspended — open the app; the back-fill layer compensates; keep Auto HR enabled in Samsung Health |
+| Watch stops sending after a while | Normal for suspended Tizen web apps; enable Anti-sleep or rely on the back-fill |
 
 ---
 
-## ۹) منابع فنی
+## 9) Technical references
 
-- Tizen Human Activity Monitor (HRM): `https://github.com/Samsung/tizen-docs/blob/master/docs/application/web/guides/sensors/ham.md`
-- لزوم `tizen.ppm.requestPermission` در Tizen 4: `https://stackoverflow.com/questions/55873698/`
-- Telethon: `https://docs.telethon.dev/`
-- sdb over Wi-Fi (پورت 26101): `https://developer.samsung.com/gear/develop/testing-your-app-on-gear`
-- وضعیت گواهی Samsung در ۲۰۲۶: `https://xdaforums.com/t/gear-s3-sideloading-wgt-non-trusted-certificate-samsung-cert-api-returns-vd-chain-not-trusted-by-device.4782488` و `https://xdaforums.com/t/guide-fix-error-27-easily-sideload-apps-on-tizen-galaxy-watches-gear-s2-s3-sport-watch-46mm-no-root.4793370`
+- Tizen Human Activity Monitor (HRM): https://github.com/Samsung/tizen-docs/blob/master/docs/application/web/guides/sensors/ham.md
+- Runtime `tizen.ppm.requestPermission` requirement on Tizen 4: https://stackoverflow.com/questions/55873698/
+- Telethon: https://docs.telethon.dev/
+- sdb over Wi-Fi (port 26101): https://developer.samsung.com/gear/develop/testing-your-app-on-gear
+- The 2026 Samsung certificate situation: https://xdaforums.com/t/gear-s3-sideloading-wgt-non-trusted-certificate-samsung-cert-api-returns-vd-chain-not-trusted-by-device.4782488 and https://xdaforums.com/t/guide-fix-error-27-easily-sideload-apps-on-tizen-galaxy-watches-gear-s2-s3-sport-watch-46mm-no-root.4793370
